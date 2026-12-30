@@ -16,6 +16,29 @@ function cwvpsb_gravatar_locally($avatar){
 		return $avatar;
 	}
 
+	// WordPress 6.2+ provides its own HTML parser.
+	if ( class_exists( 'WP_HTML_Tag_Processor' ) ) {
+		$processor = new WP_HTML_Tag_Processor( $avatar );
+		if ( ! $processor->next_tag( array( 'tag_name' => 'img' ) ) ) {
+			return $avatar;
+		}
+
+		// Handle srcset first so the larger 2x image is the one that gets cached.
+		foreach ( array( 'srcset', 'src' ) as $name ) {
+			$value = $processor->get_attribute( $name );
+			if ( ! is_string( $value ) ) {
+				continue;
+			}
+			$new_value = ( 'srcset' === $name ) ? cwvpsb_localize_avatar_srcset( $value ) : cwvpsb_localize_avatar_url( $value );
+			if ( $new_value !== $value ) {
+				$processor->set_attribute( $name, $new_value );
+			}
+		}
+
+		return $processor->get_updated_html();
+	}
+
+	// Fallback for WordPress versions older than 6.2.
 	$offset = 0;
 	while ( false !== ( $start = strpos( $avatar, '<', $offset ) ) ) {
 		if ( '<!--' === substr( $avatar, $start, 4 ) ) {
