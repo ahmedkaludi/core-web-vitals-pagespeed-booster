@@ -226,6 +226,14 @@ public function cwvpsb_settings_init(){
         'cwvpsb_images_section',
         'cwvpsb_images_section'
     );
+
+    add_settings_field(
+        'local_gravatar_support',
+        esc_html__('Local Gravatar Caching', 'core-web-vitals-pagespeed-booster'),
+         array($this, 'local_gravatar_callback'),
+        'cwvpsb_images_section',
+        'cwvpsb_images_section'
+    );
     
     add_settings_section('cwvpsb_css_section', '', '__return_false', 'cwvpsb_css_section');                     
     add_settings_field(
@@ -448,6 +456,16 @@ public function images_add_alttags_callback(){
         } ?>
         <span class="slider round"></span></label>
         <p class="description"><?php echo esc_html__("This will add missing alt tags in images ", 'core-web-vitals-pagespeed-booster');?></p>
+    </fieldset>
+    <?php }
+
+public function local_gravatar_callback(){
+    $settings = cwvpsb_defaults();
+    $enabled = isset($settings['local_gravatar_support']) && $settings['local_gravatar_support'] == 1; ?>
+    <fieldset><label class="switch">
+        <input type="checkbox" name="cwvpsb_get_settings[local_gravatar_support]" class="regular-text" value="1" <?php checked( $enabled ); ?>>
+        <span class="slider round"></span></label>
+        <p class="description"><?php echo esc_html__("Store Gravatar images on your server and serve them locally", 'core-web-vitals-pagespeed-booster');?></p>
     </fieldset>
     <?php }
 
@@ -1032,6 +1050,7 @@ public function get_images_count(){
         // Handle unchecked checkboxes - if they're not in the input, set them to 0
         $checkbox_fields = array(
             'images_add_alttags',
+            'local_gravatar_support',
             'lazyload_support',
             'minification_support',
             'unused_css_support',

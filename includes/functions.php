@@ -5,7 +5,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // Add Settings Page
 require_once CWVPSB_PLUGIN_DIR . 'includes/admin/class-cwvpsb-admin-settings.php';
-require_once CWVPSB_PLUGIN_DIR . 'includes/gravatar.php';
 // load if network
 if ( ! function_exists( 'is_plugin_active_for_network' ) ) {
 	require_once ABSPATH . 'wp-admin/includes/plugin.php';
@@ -40,6 +39,23 @@ add_action(
 );
 
 $cwvpsb_settings = cwvpsb_defaults();
+
+// Local Gravatar caching is opt-in.
+if ( isset( $cwvpsb_settings['local_gravatar_support'] ) && 1 == $cwvpsb_settings['local_gravatar_support'] ) {
+	require_once CWVPSB_PLUGIN_DIR . 'includes/gravatar.php';
+	add_filter( 'get_avatar', 'cwvpsb_gravatar_locally' );
+}
+
+// Remove files cached by older versions even while the feature is off.
+// Runs before the page cache is served on 'sanitize_comment_cookies' at priority 0.
+add_action( 'sanitize_comment_cookies', 'cwvpsb_maybe_purge_legacy_gravatars', -1 );
+function cwvpsb_maybe_purge_legacy_gravatars() {
+	if ( wp_installing() || get_site_option( 'cwvpsb_gravatars_purged' ) ) {
+		return;
+	}
+	require_once CWVPSB_PLUGIN_DIR . 'includes/gravatar.php';
+	cwvpsb_purge_legacy_gravatars();
+}
 
 if ( isset( $cwvpsb_settings['cache_support'] ) ) {
 	add_action(
@@ -206,6 +222,7 @@ function cwvpsb_defaults() {
 		'image_optimization_alt'  => 0,
 		'lazyload_exclude'        => '',
 		'images_add_alttags'     => 1 ,
+		'local_gravatar_support'  => 0,
 		'lazyload_type'  		=> 'lazy'
 	);
 	if ( is_multisite() && is_plugin_active_for_network( CWVPSB_BASE ) ) {

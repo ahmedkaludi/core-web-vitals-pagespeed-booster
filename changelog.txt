@@ -1,3 +1,6 @@
+= 1.0.33 (30 December 2026) =
+* Fixed : Arbitrary file upload security issue in local Gravatar caching
+
 = 1.0.32 (21 September 2026) =
 * Fixed : Reflected XSS via the search query (?s=) caused by html_entity_decode() disclosed by Nguyen Nhat Long
 
