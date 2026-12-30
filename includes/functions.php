@@ -284,7 +284,8 @@ function cwvpsb_extract_rcdata_placeholders( $document ) {
 		return $placeholders;
 	}
 
-	$index = 0;
+	$index  = 0;
+	$prefix = '';
 	foreach ( array( 'title', 'textarea' ) as $tag ) {
 		$nodes = $document->getElementsByTagName( $tag );
 		for ( $i = 0, $count = $nodes->length; $i < $count; $i++ ) {
@@ -298,8 +299,13 @@ function cwvpsb_extract_rcdata_placeholders( $document ) {
 				continue;
 			}
 
-			$key                  = 'cwvpsb-rcdata-' . $index;
-			$placeholders[ $key ] = str_replace( array( '<', '>' ), array( '&lt;', '&gt;' ), $text );
+			// A random key keeps reflected user input from matching a placeholder.
+			if ( '' === $prefix ) {
+				$prefix = 'cwvpsb-rcdata-' . wp_generate_password( 32, false ) . '-';
+			}
+
+			$key                  = $prefix . $index . '-end';
+			$placeholders[ $key ] = htmlspecialchars( $text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' );
 
 			while ( $node->firstChild ) {
 				$node->removeChild( $node->firstChild );
@@ -356,7 +362,7 @@ function cwvpsb_dom_save_html( $document, $node = null ) {
 	$html = (string) preg_replace( '/^<\?xml[^>]*\?>\s*/i', '', $html );
 
 	if ( ! empty( $placeholders ) ) {
-		$html = str_replace( array_keys( $placeholders ), array_values( $placeholders ), $html );
+		$html = strtr( $html, $placeholders );
 	}
 
 	return $html;

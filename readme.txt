@@ -41,6 +41,8 @@ Bug reports for Core Web Vitals & PageSpeed Booster are [welcomed on GitHub](htt
 == Changelog ==
 = 1.0.33 (30 December 2026) =
 * Fixed : Arbitrary file upload security issue in local Gravatar caching
+* Fixed : Missing authorization in critical CSS generation and cache clearing
+* Fixed : Stored XSS via search query and page cache poisoning
 
 = 1.0.32 (21 September 2026) =
 * Fixed : Reflected XSS via the search query (?s=) caused by html_entity_decode() disclosed by Nguyen Nhat Long
