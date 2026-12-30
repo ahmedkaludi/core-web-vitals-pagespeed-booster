@@ -1,7 +1,7 @@
 === Core Web Vitals & PageSpeed Booster ===
 Contributors: magazine3
 Requires at least: 4.7.1
-Tested up to: 7.1
+Tested up to: 7.2
 Stable tag: 1.0.33
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -43,6 +43,7 @@ Bug reports for Core Web Vitals & PageSpeed Booster are [welcomed on GitHub](htt
 * Fixed : Arbitrary file upload security issue in local Gravatar caching
 * Fixed : Missing authorization in critical CSS generation and cache clearing
 * Fixed : Stored XSS via search query and page cache poisoning
+* Test : Tested upto WordPress 7.2
 
 = 1.0.32 (21 September 2026) =
 * Fixed : Reflected XSS via the search query (?s=) caused by html_entity_decode() disclosed by Nguyen Nhat Long
