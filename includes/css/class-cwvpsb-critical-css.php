@@ -55,7 +55,6 @@ class CWVPSB_Critical_Css
 		add_action("wp_ajax_cwvpsb_resend_single_url_for_cache", array($this, 'cwvpsb_resend_single_url_for_cache'));
 		add_action("wp_ajax_cwvpsb_reset_urls_cache", array($this, 'cwvpsb_reset_urls_cache'));
 		add_action("wp_ajax_cwvpsb_recheck_urls_cache", array($this, 'cwvpsb_recheck_urls_cache'));
-		add_action("wp_ajax_cwvpsb_cc_all_cron", array($this, 'every_one_minutes_event_func'));
 
 		add_filter('cron_schedules', array($this, 'isa_add_every_one_hour'));
 		if (!wp_next_scheduled('isa_add_every_one_hour')) {

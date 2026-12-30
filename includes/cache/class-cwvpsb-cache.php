@@ -95,10 +95,45 @@ final class CWVPSB_Cache {
 
 		}
 
-	if ( isset( $_POST['submit'] ) || isset( $_POST['cache-btn'] ) ) {  //phpcs:ignore -- Reason: Check for submit button
-            self::clear_total_cache(true);
-        }	
+		add_action( 'admin_init', array( __CLASS__, 'clear_cache_on_settings_save' ) );
 
+		// Must run before handle_serving_cache() at priority 0.
+		add_action( 'sanitize_comment_cookies', array( __CLASS__, 'clear_legacy_cache' ), -1 );
+
+	}
+
+	/**
+	 * Clear, once, pages cached before the query string rules were tightened.
+	 */
+	public static function clear_legacy_cache() {
+		if ( wp_installing() || get_site_option( 'cwvpsb_cache_purged' ) ) {
+			return;
+		}
+		self::clear_total_cache( true );
+		update_site_option( 'cwvpsb_cache_purged', 1 );
+	}
+
+	/**
+	 * Clear the cache when an administrator submits the plugin settings form.
+	 */
+	public static function clear_cache_on_settings_save() {
+		if ( ! isset( $_POST['submit'] ) && ! isset( $_POST['cache-btn'] ) ) {
+			return;
+		}
+
+		if ( ! isset( $_POST['_wpnonce'] ) || ! is_string( $_POST['_wpnonce'] ) ) {
+			return;
+		}
+
+		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ), 'cwvpsb_setting_dashboard_group-options' ) ) {
+			return;
+		}
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		self::clear_total_cache( true );
 	}
 
 	public static function  cwvpsb_autoclear_scheduler_activation() {
@@ -552,9 +587,17 @@ final class CWVPSB_Cache {
 			return true;
 		}
 
-		// Request with query strings
-		if ( ! empty($_GET) && ! isset( $_GET['utm_source'], $_GET['utm_medium'], $_GET['utm_campaign'] ) && get_option('permalink_structure') ) {  //phpcs:ignore 	WordPress.Security.NonceVerification.Recommended -- Reason: Only check for query strings
-			return true;
+		// Request with query strings. The cache key ignores the query string,
+		// so only requests carrying nothing but UTM tracking parameters may use the cache.
+		if ( ! empty($_GET) && get_option('permalink_structure') ) {  //phpcs:ignore 	WordPress.Security.NonceVerification.Recommended -- Reason: Only check for query strings
+			if ( ! isset( $_GET['utm_source'], $_GET['utm_medium'], $_GET['utm_campaign'] ) ) {  //phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				return true;
+			}
+			foreach ( $_GET as $param => $value ) {  //phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				if ( 0 !== strpos( (string) $param, 'utm_' ) || ! is_string( $value ) ) {
+					return true;
+				}
+			}
 		}
 
 		return false;
@@ -602,7 +645,7 @@ final class CWVPSB_Cache {
 
 	public static function handle_cache($data) {
 		// bypass cache
-		if ( self::_bypass_cache() ) {
+		if ( self::_bypass_cache() || ( function_exists( 'is_search' ) && is_search() ) ) {
 			return $data;
 		}
 		$settings = cwvpsb_defaults();

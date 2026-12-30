@@ -9,6 +9,9 @@ if ( ! defined( 'CWVPSB_CACHE_DIR' ) ) {
 if ( ! defined( 'CWVPSB_IMAGE_DIR' ) ) {
 	define('CWVPSB_GRAVATARS_DIR',WP_CONTENT_DIR.'/gravatars/');
 }
+delete_site_option( 'cwvpsb_gravatars_purged' );
+delete_site_option( 'cwvpsb_cache_purged' );
+
 $cwvpsb_settings = get_option( 'cwvpsb_get_settings',false);
 
 if($cwvpsb_settings && isset($cwvpsb_settings['delete_on_uninstall']) && $cwvpsb_settings['delete_on_uninstall'] == 1){
